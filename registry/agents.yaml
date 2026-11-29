@@ -1,0 +1,35 @@
+# Persistent agent registry: one entry per agent, used for discovery and versioning.
+# A breaking change to an input/output schema = new major version.
+agents:
+  - name: signal-agent
+    version: 1.2.0
+    owner: aabharan.koppal
+    description: Deterministic rule and feature scoring for card transactions.
+    kind: deterministic
+    tools: [score_transaction]
+    input_schema: transaction.v1
+    output_schema: {score: "float 0-1"}
+    data_classes: [PII]
+    lifecycle: approved
+  - name: rag-retrieval-agent
+    version: 0.9.0
+    owner: aabharan.koppal
+    description: Retrieves fraud policy snippets and similar past cases.
+    kind: retrieval
+    tools: [retrieve_context]
+    input_schema: transaction.v1
+    output_schema: {snippets: "list[str]"}
+    data_classes: [PII]
+    lifecycle: approved
+  - name: adjudication-agent
+    version: 1.0.0
+    owner: aabharan.koppal
+    description: LLM adjudication of ambiguous transactions with a written rationale.
+    kind: probabilistic
+    model: claude
+    tools: [decide_transaction]
+    input_schema: transaction.v1
+    output_schema: {decision: "ALLOW|REVIEW|BLOCK", confidence: "float 0-1", rationale: str}
+    data_classes: [PII]
+    rai_review: passed
+    lifecycle: approved
